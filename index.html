@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〇から□ばんめ 012 ver.13</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic","Segoe UI",sans-serif;background:#f6f0fa;color:#333;padding:16px}
+.wrap{max-width:1000px;margin:0 auto}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.card.left{display:flex;flex-direction:column}
+.app{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;margin-top:16px}
+@media(max-width:820px){.app{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.rowlbl{font-size:13px;color:#888;font-weight:bold;width:44px}
+.btn{border:none;border-radius:12px;padding:7px 14px;background:#eee;cursor:pointer;font-size:14px;line-height:1.3}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn small{font-size:11px;opacity:.85}
+.btn.on{background:#7b1fa2;color:#fff}
+.btn.go{background:#c2185b;color:#fff;font-weight:bold;padding:10px 18px}
+.tag{display:inline-block;background:#e8f5e9;color:#2e7d32;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:bold;margin-top:8px}
+.title{font-size:56px;font-weight:bold;color:#c2185b;line-height:1.2;margin-top:6px}
+.sub{font-size:18px;color:#7b1fa2;font-weight:bold}
+.j{display:block}
+.l{display:block;font-size:14px;font-weight:normal;color:#666}
+.sec{font-weight:bold;margin-bottom:8px;font-size:16px}
+.ex{background:#fdfbff;border:1px solid #eee;border-radius:12px;padding:14px}
+
+/* 用例・例文（大きく表示・分かち書き） */
+.line{font-size:26px;line-height:2.1;word-break:keep-all}
+.l2{font-size:19px;color:#555;line-height:1.9;margin-top:4px;word-break:keep-all}
+.seg{cursor:pointer;padding:1px 2px;border-radius:5px}
+.seg:hover{background:#f0e6ff}
+.seg.hl{background:#ffd54f;font-weight:bold;box-shadow:0 0 0 2px #ffb300}
+
+/* 音声ボタン（用例の下） */
+.tts{margin-top:10px}
+.ttsRow{margin-bottom:2px}
+.ttsMsg{font-size:12px;color:#c62828;min-height:16px;line-height:1.5}
+
+/* 説明文は左カードの一番下に配置 */
+.hint{margin-top:auto;padding-top:12px;border-top:1px solid #eee;font-size:14px;color:#888;line-height:1.7}
+
+.stage{min-height:400px;border:2px dashed #e5d4f5;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(#fffdf5,#fff)}
+
+/* 枠の中の方向の表示 */
+/* 横一列：左右の語は動物の並びの左右に置く */
+.rowWrap{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.rowWrap>.anis{flex-wrap:nowrap}
+/* 縦一列：上下の語は動物の並びの上・下に置く */
+.colWrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lab{text-align:center;border-radius:12px;padding:4px 12px;background:#fff8e1;border:2px solid #ffe082;flex:0 0 auto}
+.lab.side{padding:4px 6px}
+.lab.hot{background:#ffd54f;border-color:#ffb300}
+.lab .dbig{font-size:30px;font-weight:bold;color:#c2185b;line-height:1.5}
+.lab .dbig rt{font-size:11px;font-weight:normal;color:#666}
+.lab.side .dbig{font-size:26px}
+.lab.side.nat .dbig{font-size:14px;line-height:1.1}
+.lab .l{font-weight:normal;color:#666;font-size:12px;margin-top:2px}
+.lab.side .l{font-size:11px}
+
+/* 動物の並び（大きさは揃える） */
+.anis{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.anis.col{flex-direction:column}
+.ani{position:relative;width:68px;height:68px;border-radius:12px;transition:.3s}
+.ani svg,.ani-btn svg{width:60px;height:60px;display:block}
+.ani.tgt{background:#fff59d;transform:scale(1.25)}
+.ani.hl2{outline:3px solid #ff6f00;outline-offset:2px}
+.badge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#7b1fa2;color:#fff;border-radius:999px;width:26px;height:26px;line-height:26px;text-align:center;font-weight:bold;opacity:0;transition:.3s}
+.badge.on{opacity:1}
+.ani-btn{width:76px;height:76px;border:3px solid transparent;border-radius:12px;background:#fafafa;padding:2px;cursor:pointer}
+.ani-btn:disabled{cursor:default}
+.ani-btn.ok{border-color:#2e7d32;background:#e8f5e9}
+.ani-btn.ng{border-color:#c62828;background:#ffebee}
+.cap{font-size:16px;font-weight:bold;color:#c2185b;text-align:center;min-height:30px}
+.cap .l{font-weight:normal;color:#666;font-size:13px}
+.eq{font-size:34px;font-weight:bold;color:#c2185b;text-align:center}
+.eqbig{font-size:56px;font-weight:bold;color:#c2185b;text-align:center;line-height:1.3;letter-spacing:.04em}
+
+/* テストの問題文（大きく表示・分かち書き） */
+.prompt{font-size:26px;font-weight:bold;text-align:center;line-height:1.8;word-break:keep-all}
+.prompt .l2{font-weight:normal;color:#666;font-size:19px;line-height:1.6}
+.judge{display:none;width:100%;border-radius:14px;text-align:center;font-size:30px;font-weight:bold;padding:10px;color:#fff}
+.judge.show{display:block}
+.judge.ok{background:#2e7d32}
+.judge.ng{background:#c62828}
+.judge .l{color:#fff;font-size:14px;font-weight:normal}
+.ctrl{display:flex;flex-direction:column;gap:6px;margin-top:12px;align-items:center}
+.lbl2{font-weight:bold;font-size:14px;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" id="header"></header>
+  <div class="app">
+    <div class="card left">
+      <div class="row" id="exSwitch"></div>
+      <div class="sec" id="secHead"></div>
+      <div class="ex"><div id="sentence"></div></div>
+      <div class="tts" id="tts"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="card">
+      <div class="stage" id="stage"></div>
+      <div class="ctrl" id="ctrl"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 定数 ===== */
+const LANGS={ja:'日本語',en:'English',pt:'Português',zh:'中文',es:'Español',vi:'Tiếng Việt',tl:'Tagalog'};
+const DISPS=[['ja','日本語'],['both','日本語＋母国語'],['native','母国語']];
+const MODES=[['ex','ex'],['tst','tst']];
+const PY={'请':'qǐng','选':'xuǎn','择':'zé','从':'cóng','左':'zuǒ','边':'biān','数':'shù','第':'dì','只':'zhī','动':'dòng','物':'wù',
+ '上':'shàng','面':'miàn','下':'xià','前':'qián','后':'hòu','右':'yòu','熊':'xióng','兔':'tù','子':'zi','长':'cháng','颈':'jǐng',
+ '鹿':'lù','河':'hé','马':'mǎ','猪':'zhū','猴':'hóu'};
+/* 日本語の振り仮名（UI の漢字） */
+const FR={'不正解':'ふせいかい','正解':'せいかい','問':'もん','第':'だい'};
+const fj=s=>s.replace(/不正解|正解|問|第/g,m=>`<ruby>${m}<rt>${FR[m]}</rt></ruby>`);
+
+/* 音声の言語コード（ブラジル向けポルトガル語は pt-BR） */
+const VOICE={ja:'ja-JP',pt:'pt-BR',en:'en-US',zh:'zh-CN',es:'es-ES',vi:'vi-VN',tl:'fil-PH'};
+
+/* 枠の中に出す方向の語（日本語 → 各言語） */
+const LBL={
+ '左':{en:'Left',pt:'Esquerda',zh:'左',es:'Izquierda',vi:'Trái',tl:'Kaliwa'},
+ '右':{en:'Right',pt:'Direita',zh:'右',es:'Derecha',vi:'Phải',tl:'Kanan'},
+ '上':{en:'Top',pt:'Em cima',zh:'上',es:'Arriba',vi:'Trên',tl:'Itaas'},
+ '下':{en:'Bottom',pt:'Embaixo',zh:'下',es:'Abajo',vi:'Dưới',tl:'Ibaba'},
+ '前':{en:'Front',pt:'Frente',zh:'前',es:'Delante',vi:'Trước',tl:'Harap'},
+ '後ろ':{en:'Back',pt:'Atrás',zh:'后',es:'Detrás',vi:'Sau',tl:'Likod'}
+};
+/* 枠の中の日本語のふり仮名 */
+const LBLJ={'上':'うえ','下':'した','右':'みぎ','左':'ひだり','前':'まえ','後ろ':'うしろ'};
+const rubJ=j=>`<ruby>${j}<rt>${LBLJ[j]}</rt></ruby>`;
+
+/* 方向の定義。
+   side：A は数えはじめが左・上・前、B は右・下・後ろ
+   axis：row＝横一列、col＝縦一列
+   ends：両端の表示。[0]＝左端（または上端）、[1]＝右端（または下端）
+   side2：前・後ろ（全員左向きの絵を使う。左端を前、右端を後ろとする） */
+const DIRS={
+ left:  {side:'A',axis:'row',ends:['左','右'],side2:false,ja:'ひだりから',pt:'a partir da esquerda',en:'from the left',zh:'从左边',es:'desde la izquierda',vi:'tính từ bên trái',tl:'mula sa kaliwa'},
+ top:   {side:'A',axis:'col',ends:['上','下'],side2:false,ja:'うえから',pt:'a partir de cima',en:'from the top',zh:'从上面',es:'desde arriba',vi:'tính từ trên xuống',tl:'mula sa itaas'},
+ front: {side:'A',axis:'row',ends:['前','後ろ'],side2:true,ja:'まえから',pt:'a partir da frente',en:'from the front',zh:'从前面',es:'desde delante',vi:'tính từ phía trước',tl:'mula sa harap'},
+ right: {side:'B',axis:'row',ends:['左','右'],side2:false,ja:'みぎから',pt:'a partir da direita',en:'from the right',zh:'从右边',es:'desde la derecha',vi:'tính từ bên phải',tl:'mula sa kanan'},
+ bottom:{side:'B',axis:'col',ends:['上','下'],side2:false,ja:'したから',pt:'a partir de baixo',en:'from the bottom',zh:'从下面',es:'desde abajo',vi:'tính từ dưới lên',tl:'mula sa ibaba'},
+ back:  {side:'B',axis:'row',ends:['前','後ろ'],side2:true,ja:'うしろから',pt:'a partir de trás',en:'from the back',zh:'从后面',es:'desde atrás',vi:'tính từ phía sau',tl:'mula sa likod'}
+};
+const DIR_KEYS=Object.keys(DIRS);
+
+/* キリンの部品（横向き：右を向く絵。左向きにするには反転して使う） */
+const giraffeSide=c=>`<path d="M33 34 Q40 22 42 10 L50 10 Q49 26 44 38 Z" fill="${c}"/><ellipse cx="46" cy="10" rx="7" ry="5.5" fill="${c}"/><ellipse cx="53" cy="13" rx="3.5" ry="2.8" fill="${c}"/><rect x="43" y="2" width="2" height="7" rx="1" fill="#6d4c41"/><circle cx="44" cy="2" r="2" fill="#6d4c41"/><rect x="49" y="3" width="2" height="6" rx="1" fill="#6d4c41"/><circle cx="50" cy="3" r="2" fill="#6d4c41"/><circle cx="48" cy="8" r="1.4" fill="#333"/><circle cx="55" cy="14" r="1" fill="#6d4c41"/><ellipse cx="26" cy="36" rx="17" ry="10" fill="${c}"/><circle cx="18" cy="34" r="3" fill="#8d6e63"/><circle cx="27" cy="31" r="3.2" fill="#8d6e63"/><circle cx="33" cy="40" r="2.4" fill="#8d6e63"/><circle cx="22" cy="41" r="2.2" fill="#8d6e63"/><circle cx="40" cy="22" r="2.2" fill="#8d6e63"/><circle cx="37" cy="30" r="1.8" fill="#8d6e63"/><rect x="14" y="42" width="4.5" height="14" rx="2" fill="${c}"/><rect x="21" y="42" width="4.5" height="14" rx="2" fill="${c}"/><rect x="32" y="42" width="4.5" height="14" rx="2" fill="${c}"/><rect x="39" y="42" width="4.5" height="14" rx="2" fill="${c}"/><rect x="14" y="54" width="4.5" height="3" rx="1" fill="#6d4c41"/><rect x="21" y="54" width="4.5" height="3" rx="1" fill="#6d4c41"/><rect x="32" y="54" width="4.5" height="3" rx="1" fill="#6d4c41"/><rect x="39" y="54" width="4.5" height="3" rx="1" fill="#6d4c41"/><path d="M9 34 Q4 40 6 49" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="6" cy="50" r="2.2" fill="#6d4c41"/>`;
+/* キリン（正面向き）：首・頭・角・耳・斑点・4本の脚 */
+const giraffeFront=c=>`<rect x="18" y="44" width="5" height="11" rx="2.5" fill="${c}"/><rect x="25" y="44" width="5" height="11" rx="2.5" fill="${c}"/><rect x="30" y="44" width="5" height="11" rx="2.5" fill="${c}"/><rect x="37" y="44" width="5" height="11" rx="2.5" fill="${c}"/><rect x="18" y="53" width="5" height="3" rx="1" fill="#6d4c41"/><rect x="25" y="53" width="5" height="3" rx="1" fill="#6d4c41"/><rect x="30" y="53" width="5" height="3" rx="1" fill="#6d4c41"/><rect x="37" y="53" width="5" height="3" rx="1" fill="#6d4c41"/><path d="M26 32 L26 14 Q26 12 30 12 Q34 12 34 14 L34 32 Z" fill="${c}"/><ellipse cx="30" cy="36" rx="16" ry="11" fill="${c}"/><circle cx="21" cy="34" r="2.8" fill="#8d6e63"/><circle cx="30" cy="31" r="3" fill="#8d6e63"/><circle cx="38" cy="36" r="2.6" fill="#8d6e63"/><circle cx="26" cy="41" r="2.2" fill="#8d6e63"/><circle cx="35" cy="42" r="2.4" fill="#8d6e63"/><circle cx="30" cy="21" r="1.8" fill="#8d6e63"/><ellipse cx="21.5" cy="10" rx="3" ry="1.8" fill="${c}"/><ellipse cx="38.5" cy="10" rx="3" ry="1.8" fill="${c}"/><ellipse cx="30" cy="11" rx="6" ry="5.5" fill="${c}"/><ellipse cx="30" cy="15" rx="3.5" ry="2.4" fill="#f5deb3"/><rect x="26.6" y="2" width="1.8" height="6" rx="0.9" fill="#6d4c41"/><rect x="31.6" y="2" width="1.8" height="6" rx="0.9" fill="#6d4c41"/><circle cx="27.5" cy="2" r="1.6" fill="#6d4c41"/><circle cx="32.5" cy="2" r="1.6" fill="#6d4c41"/><circle cx="27.5" cy="9.5" r="1.1" fill="#333"/><circle cx="32.5" cy="9.5" r="1.1" fill="#333"/><circle cx="30" cy="15.5" r="0.9" fill="#6d4c41"/>`;
+
+/* 動物（5ひき）。svg：正面向き（左・右・上・下で使用）、side：左向き（前・後ろで使用） */
+const ANI=[
+ {c:'#a1673a',
+  svg:c=>`<svg viewBox="0 0 60 60"><circle cx="16" cy="16" r="7" fill="${c}"/><circle cx="44" cy="16" r="7" fill="${c}"/><circle cx="30" cy="32" r="18" fill="${c}"/><ellipse cx="30" cy="40" rx="8" ry="6" fill="#d7ccc8"/><circle cx="24" cy="28" r="2" fill="#333"/><circle cx="36" cy="28" r="2" fill="#333"/><circle cx="30" cy="38" r="2" fill="#333"/></svg>`,
+  side:c=>`<svg viewBox="0 0 60 60"><rect x="18" y="44" width="6" height="12" rx="3" fill="${c}"/><rect x="26" y="44" width="6" height="12" rx="3" fill="${c}"/><rect x="36" y="44" width="6" height="12" rx="3" fill="${c}"/><rect x="44" y="44" width="6" height="12" rx="3" fill="${c}"/><circle cx="50" cy="34" r="3" fill="${c}"/><ellipse cx="32" cy="36" rx="17" ry="13" fill="${c}"/><circle cx="16" cy="26" r="10" fill="${c}"/><circle cx="12" cy="17" r="4" fill="${c}"/><ellipse cx="8" cy="30" rx="5" ry="4" fill="#d7ccc8"/><circle cx="5" cy="28" r="1.8" fill="#333"/><circle cx="14" cy="23" r="1.8" fill="#333"/></svg>`,
+  nm:{ja:'くま',pt:'urso',en:'bear',zh:'熊',es:'oso',vi:'gấu',tl:'oso'}},
+ {c:'#d6d3dc',
+  svg:c=>`<svg viewBox="0 0 60 60"><ellipse cx="24" cy="12" rx="4" ry="12" fill="${c}"/><ellipse cx="36" cy="12" rx="4" ry="12" fill="${c}"/><circle cx="30" cy="34" r="16" fill="${c}"/><circle cx="24" cy="31" r="2" fill="#333"/><circle cx="36" cy="31" r="2" fill="#333"/><circle cx="30" cy="37" r="2" fill="#e91e63"/></svg>`,
+  side:c=>`<svg viewBox="0 0 60 60"><rect x="20" y="46" width="5" height="9" rx="2.5" fill="${c}"/><rect x="36" y="46" width="5" height="9" rx="2.5" fill="${c}"/><circle cx="50" cy="38" r="4" fill="#fff"/><ellipse cx="32" cy="42" rx="18" ry="11" fill="${c}"/><ellipse cx="19" cy="20" rx="3" ry="8" fill="${c}"/><ellipse cx="13" cy="18" rx="3" ry="9" fill="${c}"/><ellipse cx="13" cy="18" rx="1.4" ry="6" fill="#fce4ec"/><circle cx="15" cy="32" r="9" fill="${c}"/><circle cx="12" cy="30" r="1.8" fill="#333"/><circle cx="6" cy="34" r="1.8" fill="#e91e63"/></svg>`,
+  nm:{ja:'うさぎ',pt:'coelho',en:'rabbit',zh:'兔子',es:'conejo',vi:'thỏ',tl:'kuneho'}},
+ {c:'#f2c14e',
+  svg:c=>`<svg viewBox="0 0 60 60">${giraffeFront(c)}</svg>`,
+  side:c=>`<svg viewBox="0 0 60 60"><g transform="translate(60 0) scale(-1 1)">${giraffeSide(c)}</g></svg>`,
+  nm:{ja:'きりん',pt:'girafa',en:'giraffe',zh:'长颈鹿',es:'jirafa',vi:'hươu cao cổ',tl:'dyirap'}},
+ {c:'#c48a5c',
+  /* さる（正面向き）：丸い頭、顔の部分（淡色）、両側の耳、体と腕 */
+  svg:c=>`<svg viewBox="0 0 60 60"><circle cx="11" cy="24" r="6" fill="${c}"/><circle cx="11" cy="24" r="3" fill="#f8bbd0"/><circle cx="49" cy="24" r="6" fill="${c}"/><circle cx="49" cy="24" r="3" fill="#f8bbd0"/><ellipse cx="30" cy="46" rx="11" ry="9" fill="${c}"/><ellipse cx="30" cy="48" rx="6" ry="6" fill="#f5deb3"/><ellipse cx="17" cy="44" rx="4" ry="8" fill="${c}"/><ellipse cx="43" cy="44" rx="4" ry="8" fill="${c}"/><circle cx="30" cy="25" r="16" fill="${c}"/><ellipse cx="30" cy="31" rx="10" ry="9" fill="#f5deb3"/><circle cx="24" cy="23" r="2.2" fill="#333"/><circle cx="36" cy="23" r="2.2" fill="#333"/><circle cx="24.8" cy="22.2" r="0.7" fill="#fff"/><circle cx="36.8" cy="22.2" r="0.7" fill="#fff"/><ellipse cx="30" cy="30" rx="2.6" ry="1.9" fill="#6d4c41"/><path d="M26 34 Q30 37 34 34" stroke="#6d4c41" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`,
+  /* さる（左向き）：顔は左、しっぽは右へカールして上がる */
+  side:c=>`<svg viewBox="0 0 60 60"><path d="M42 44 Q56 46 55 32 Q54 24 48 26" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="46" width="6" height="10" rx="3" fill="${c}"/><rect x="34" y="46" width="6" height="10" rx="3" fill="${c}"/><ellipse cx="32" cy="38" rx="13" ry="11" fill="${c}"/><ellipse cx="22" cy="40" rx="4" ry="8" fill="${c}"/><circle cx="19" cy="22" r="11" fill="${c}"/><circle cx="24" cy="15" r="3.5" fill="${c}"/><circle cx="24" cy="15" r="1.8" fill="#f8bbd0"/><ellipse cx="12" cy="26" rx="6" ry="5.5" fill="#f5deb3"/><circle cx="16" cy="20" r="2" fill="#333"/><circle cx="16.7" cy="19.3" r="0.6" fill="#fff"/><ellipse cx="6" cy="25" rx="1.8" ry="1.4" fill="#6d4c41"/><path d="M9 29 Q12 31 14 29" stroke="#6d4c41" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`,
+  nm:{ja:'さる',pt:'macaco',en:'monkey',zh:'猴子',es:'mono',vi:'khỉ',tl:'unggoy'}},
+ {c:'#f8bbd0',
+  svg:c=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="34" r="20" fill="${c}"/><polygon points="14,18 20,28 10,26" fill="${c}"/><polygon points="46,18 40,28 50,26" fill="${c}"/><ellipse cx="30" cy="38" rx="8" ry="6" fill="#f48fb1"/><circle cx="25" cy="30" r="2" fill="#333"/><circle cx="35" cy="30" r="2" fill="#333"/><circle cx="27" cy="38" r="1.4" fill="#880e4f"/><circle cx="33" cy="38" r="1.4" fill="#880e4f"/></svg>`,
+  side:c=>`<svg viewBox="0 0 60 60"><rect x="18" y="46" width="6" height="10" rx="2" fill="${c}"/><rect x="36" y="46" width="6" height="10" rx="2" fill="${c}"/><path d="M50 32 Q57 28 54 37" stroke="${c}" stroke-width="2" fill="none"/><ellipse cx="30" cy="36" rx="20" ry="14" fill="${c}"/><circle cx="14" cy="32" r="11" fill="${c}"/><polygon points="14,22 20,22 18,14" fill="${c}"/><ellipse cx="4" cy="34" rx="4" ry="5" fill="#f48fb1"/><circle cx="3" cy="33" r="1" fill="#880e4f"/><circle cx="3" cy="36" r="1" fill="#880e4f"/><circle cx="12" cy="28" r="1.8" fill="#333"/></svg>`,
+  nm:{ja:'ぶた',pt:'porco',en:'pig',zh:'猪',es:'cerdo',vi:'lợn',tl:'baboy'}}
+];
+const EX_ORDER=[0,1,2,3,4];
+/* テストの6問（仕様どおり）。順番だけランダム */
+const TEST_SET=[['left',2],['top',3],['bottom',2],['right',4],['front',1],['back',2]];
+/* テストで方向の表示を出すのは、はじめの3問だけ */
+const DIR_SHOW_Q=3;
+
+/* 画面の文言（ja が基準） */
+const UI={
+ ja:{head:'用例（れいぶん）',hint:'ことばをタップすると、そのことばに対応することばだけが光ります。',ex:'例題モード',tst:'テストモード',reset:'やりなおす',next:'次の問題 ▶',last:'結果を見る',again:'もういちど',idle:'ボタンをおしてね',ok:'正解です！',ng:a=>`不正解です。正解は ${a} です。`,score:(c,t)=>`おわり！ ${t}問中 ${c}問 正解`,counter:(q,t)=>`第${q}問 / ${t}問`},
+ en:{head:'Example',hint:'Tap a word to highlight only its matching words.',ex:'Example mode',tst:'Test mode',reset:'Reset',next:'Next ▶',last:'See results',again:'Play again',idle:'Press the button to start.',ok:'Correct!',ng:a=>`Wrong. The answer is ${a}.`,score:(c,t)=>`Done! ${c} out of ${t} correct.`,counter:(q,t)=>`Question ${q} of ${t}`},
+ pt:{head:'Exemplo',hint:'Toque em uma palavra para destacar somente as palavras correspondentes.',ex:'Modo exemplo',tst:'Modo teste',reset:'Recomeçar',next:'Próxima ▶',last:'Ver resultado',again:'Jogar de novo',idle:'Aperte o botão para começar.',ok:'Correto!',ng:a=>`Errado. A resposta é ${a}.`,score:(c,t)=>`Fim! Você acertou ${c} de ${t}.`,counter:(q,t)=>`Pergunta ${q} de ${t}`},
+ zh:{head:'例句',hint:'点击词语，只高亮对应的词语。',ex:'示例模式',tst:'测试模式',reset:'重来',next:'下一题 ▶',last:'查看结果',again:'再来一次',idle:'请按按钮开始。',ok:'正确！',ng:a=>`错误。正确答案是${a}。`,score:(c,t)=>`结束！共${t}题，答对${c}题。`,counter:(q,t)=>`第${q}题 / 共${t}题`},
+ es:{head:'Ejemplos',hint:'Toca una palabra para resaltar solo las palabras correspondientes.',ex:'Modo ejemplo',tst:'Modo prueba',reset:'Reiniciar'
